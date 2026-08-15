@@ -25,16 +25,15 @@ html, body {
   height: 100vh;
 }
 
-/* الفيديو مخفي بصرياً (نستخدمه كمصدر بيانات بس) لأن المؤثرات هي الواجهة */
 #video-feed {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scaleX(-1); /* Mirror زي أي كاميرا سيلفي */
-  opacity: 0.28;
-  filter: saturate(0.6) brightness(0.7);
+  transform: scaleX(-1);
+  opacity: 0.85;
+  filter: saturate(1) brightness(1.1);
 }
 
 #vfx-canvas {
@@ -71,4 +70,4 @@ html, body {
 
 #status.error {
   color: var(--accent-2);
-  }
+} 
