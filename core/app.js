@@ -1,8 +1,4 @@
 // core/app.js
-// المسؤولية الوحيدة: يربط كل القطع مع بعض بالترتيب:
-// Camera → Hand Tracking → Gesture Detection → VFX Engine
-// هذا أصغر ملف ما يفترض يكبر — أي منطق جديد يروح لملفه الخاص.
-
 import { Camera } from "./camera.js";
 import { HandTracker } from "./handTracker.js";
 import { VFXEngine } from "./vfxEngine.js";
@@ -33,8 +29,12 @@ async function main() {
   const engine = new VFXEngine(canvas);
   const gestureDetector = new GestureDetector();
 
-  // تسجيل المؤثرات (Modular — أي تأثير جديد ينضاف بسطر وحد هنا)
-  engine.register(new FingerTrailEffect({ finger: "index" }));
+  // مسار ضوئي لكل إصبع بلونه الخاص
+  engine.register(new FingerTrailEffect({ finger: "thumb", color: 0xffe066 }));
+  engine.register(new FingerTrailEffect({ finger: "index", color: 0x7ff0ff }));
+  engine.register(new FingerTrailEffect({ finger: "middle", color: 0x7fff9e }));
+  engine.register(new FingerTrailEffect({ finger: "ring", color: 0xff7ff0 }));
+  engine.register(new FingerTrailEffect({ finger: "pinky", color: 0xff9e7f }));
   engine.register(new EnergyParticlesEffect());
 
   document.addEventListener("veyra:quality", (e) => {
