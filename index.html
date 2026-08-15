@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Veyra — Interactive Hand VFX</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="stage">
+    <video id="video-feed" playsinline muted></video>
+    <canvas id="vfx-canvas"></canvas>
+
+    <div id="hud">
+      <span class="brand">Veyra</span>
+      <span id="status">جاري التحميل…</span>
+    </div>
+  </div>
+
+  <!-- المكتبات الخارجية (Global scripts، مو ES modules) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <!-- منطق التطبيق كـ ES Module — كل ملف مسؤول عن شي وحد -->
+  <script type="module" src="./core/app.js"></script>
+</body>
+</html>
