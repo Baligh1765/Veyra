@@ -1,7 +1,4 @@
 // effects/energyParticles.js
-// Module ثاني، عشان نتأكد إن النمط يتكرر بسهولة فوق نفس المحرك.
-// جسيمات تنجذب لموقع بين الإبهام والسبابة، وتتفرقع (burst) لما اليد تفتح بسرعة.
-
 const QUALITY_COUNT = { high: 160, medium: 90, low: 40 };
 
 export class EnergyParticlesEffect {
@@ -55,16 +52,15 @@ export class EnergyParticlesEffect {
     const gesture = gestures?.[0];
     const positions = this.geometry.attributes.position.array;
 
-    // هدف الجذب: منتصف المسافة بين الإبهام والسبابة (نفس نقطة الـpinch)
     let target = null;
     if (hand) {
       target = {
         x: 1 - (hand.tips.thumb.x + hand.tips.index.x) / 2,
-        y: 1 - (hand.tips.thumb.y + hand.tips.index.y) / 2,
+        y: (hand.tips.thumb.y + hand.tips.index.y) / 2,
       };
     }
 
-    const pullStrength = gesture?.pinch ? 3.2 : 0.6; // تقارب الأصابع = جذب أقوى
+    const pullStrength = gesture?.pinch ? 3.2 : 0.35;
 
     for (let i = 0; i < this.count; i++) {
       const idx = i * 3;
@@ -77,7 +73,6 @@ export class EnergyParticlesEffect {
         vel.y += dy * pullStrength * dt;
       }
 
-      // Gesture Burst: فتح اليد بسرعة يدفع الجسيمات للخارج فجأة
       if (gesture?.burst && target) {
         const dx = positions[idx] - target.x;
         const dy = positions[idx + 1] - target.y;
@@ -86,8 +81,8 @@ export class EnergyParticlesEffect {
         vel.y += (dy / dist) * 1.5;
       }
 
-      vel.x *= 0.9; // احتكاك بسيط حتى ما تصير الحركة جنونية
-      vel.y *= 0.9;
+      vel.x *= 0.85;
+      vel.y *= 0.85;
 
       positions[idx] += vel.x * dt;
       positions[idx + 1] += vel.y * dt;
@@ -100,4 +95,4 @@ export class EnergyParticlesEffect {
     this.geometry.dispose();
     this.material.dispose();
   }
-      }
+}
