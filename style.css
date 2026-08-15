@@ -32,7 +32,7 @@ html, body {
   height: 100%;
   object-fit: cover;
   transform: scaleX(-1);
-  opacity: 0.85;
+  opacity: 0.5;
   filter: saturate(1) brightness(1.1);
 }
 
