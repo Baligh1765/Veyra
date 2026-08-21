@@ -29,7 +29,6 @@ async function main() {
   const engine = new VFXEngine(canvas);
   const gestureDetector = new GestureDetector();
 
-  // مسار ضوئي لكل إصبع بلونه الخاص
   engine.register(new FingerTrailEffect({ finger: "thumb", color: 0xffe066 }));
   engine.register(new FingerTrailEffect({ finger: "index", color: 0x7ff0ff }));
   engine.register(new FingerTrailEffect({ finger: "middle", color: 0x7fff9e }));
