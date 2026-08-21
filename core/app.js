@@ -40,20 +40,23 @@ async function main() {
     setStatus(`جودة العرض: ${e.detail.quality}`);
   });
 
-  setStatus("جاري تحميل نموذج تتبع اليد…");
+  // رسالة حقيقية: نموذج تتبع اليد لسا يحمّل من الإنترنت (أول مرة يكون بطيء)
+  setStatus("جاري تحميل نموذج تتبع اليد (قد يستغرق وقت أول مرة)…");
 
   let latestHands = [];
+  let modelReady = false;
 
   const tracker = new HandTracker(videoEl, (hands) => {
     latestHands = hands;
-    if (hands.length && statusEl.dataset.ready !== "1") {
-      statusEl.dataset.ready = "1";
+
+    // أول نتيجة توصل فعلياً من MediaPipe = النموذج صار شغال بالفعل
+    if (!modelReady) {
+      modelReady = true;
       setStatus("جاهز — حرّك إيدك قدام الكاميرا");
     }
   });
 
   tracker.start();
-  if (!statusEl.dataset.ready) setStatus("جاهز — حرّك إيدك قدام الكاميرا");
 
   function loop() {
     const gestures = latestHands.map((h) => gestureDetector.detect(h));
