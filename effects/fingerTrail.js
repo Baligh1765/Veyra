@@ -7,7 +7,7 @@ export class FingerTrailEffect {
     this.name = `fingerTrail:${finger}`;
     this.finger = finger;
     this.color = color;
-    this._slots = []; // مسار خاص لكل يد (0 و 1)
+    this._slots = [];
   }
 
   init(scene, quality) {
@@ -21,6 +21,8 @@ export class FingerTrailEffect {
         transparent: true,
         opacity: 0.85,
         linewidth: 2,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
       });
       const line = new THREE.Line(geometry, material);
       scene.add(line);
