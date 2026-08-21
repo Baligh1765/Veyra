@@ -1,11 +1,4 @@
 // core/handTracker.js
-// المسؤولية الوحيدة: ياخذ فريمات الفيديو، يشغّل MediaPipe Hands عليها،
-// ويرجّع بيانات نظيفة وموحّدة (landmarks) لأي جزء ثاني بالتطبيق.
-// أي جزء ثاني بالكود ما يعرف MediaPipe أصلاً — بس يعرف شكل الـHandData.
-
-// MediaPipe Hands يوصل عن طريق CDN (نضيفه بـ index.html كـ <script> عادي
-// لأنه يسجل نفسه على window، مو ES module).
-
 export const FINGER_TIPS = {
   thumb: 4,
   index: 8,
@@ -15,14 +8,10 @@ export const FINGER_TIPS = {
 };
 
 export class HandTracker {
-  /**
-   * @param {HTMLVideoElement} videoEl
-   * @param {(hands: HandData[]) => void} onResults
-   */
   constructor(videoEl, onResults) {
     this.videoEl = videoEl;
     this.onResults = onResults;
-    this._prevHands = []; // لحساب السرعة بين فريم وفريم
+    this._prevHands = [];
 
     this.hands = new window.Hands({
       locateFile: (file) =>
@@ -38,7 +27,6 @@ export class HandTracker {
 
     this.hands.onResults((results) => this._handleResults(results));
 
-    // Camera helper من مكتبة MediaPipe نفسها لتغذية الفريمات بشكل متزامن
     this._mpCamera = new window.Camera(this.videoEl, {
       onFrame: async () => {
         await this.hands.send({ image: this.videoEl });
@@ -56,11 +44,38 @@ export class HandTracker {
     this._mpCamera.stop();
   }
 
+  _mapPoint(nx, ny) {
+    const videoW = this.videoEl.videoWidth || 1;
+    const videoH = this.videoEl.videoHeight || 1;
+    const screenW = window.innerWidth;
+    const screenH = window.innerHeight;
+
+    const videoAspect = videoW / videoH;
+    const screenAspect = screenW / screenH;
+
+    let scale, offsetX = 0, offsetY = 0;
+    if (videoAspect > screenAspect) {
+      scale = screenH / videoH;
+      offsetX = (videoW * scale - screenW) / 2;
+    } else {
+      scale = screenW / videoW;
+      offsetY = (videoH * scale - screenH) / 2;
+    }
+
+    const px = nx * videoW * scale - offsetX;
+    const py = ny * videoH * scale - offsetY;
+    return { x: px / screenW, y: py / screenH };
+  }
+
   _handleResults(results) {
     const now = performance.now();
     const hands = (results.multiHandLandmarks || []).map((landmarks, i) => {
       const handedness = results.multiHandedness?.[i]?.label ?? "Unknown";
-      return this._buildHandData(landmarks, handedness, now, i);
+      const mapped = landmarks.map((p) => ({
+        ...this._mapPoint(p.x, p.y),
+        z: p.z,
+      }));
+      return this._buildHandData(mapped, handedness, now, i);
     });
 
     this._prevHands = hands;
@@ -76,7 +91,6 @@ export class HandTracker {
       Object.entries(FINGER_TIPS).map(([name, i]) => [name, landmarks[i]])
     );
 
-    // سرعة اليد = مسافة الرسغ بين الفريمات مقسومة على الزمن
     let velocity = { x: 0, y: 0, magnitude: 0 };
     if (prev) {
       const dx = wrist.x - prev.wrist.x;
@@ -88,7 +102,6 @@ export class HandTracker {
       };
     }
 
-    // مقياس "فتح اليد": متوسط بعد الأصابع عن الرسغ (طبيعي بين 0 و ~0.5)
     const spread =
       Object.values(tips).reduce(
         (sum, tip) => sum + Math.hypot(tip.x - wrist.x, tip.y - wrist.y),
@@ -96,17 +109,16 @@ export class HandTracker {
       ) / Object.values(tips).length;
 
     return {
-      handedness, // "Left" | "Right"
-      landmarks, // كل الـ21 نقطة الخام من MediaPipe (0..1 normalized)
+      handedness,
+      landmarks,
       wrist,
-      tips, // { thumb, index, middle, ring, pinky }
-      velocity, // { x, y, magnitude } بوحدة (normalized units / second)
-      openness: spread, // كل ما زاد = اليد أكثر انفتاح
+      tips,
+      velocity,
+      openness: spread,
       timestamp,
     };
   }
 
-  /** مسافة نورمالايزد بين إصبعين (مفيدة لإيماءة القرص/pinch) */
   static distance(a, b) {
     return Math.hypot(a.x - b.x, a.y - b.y, (a.z ?? 0) - (b.z ?? 0));
   }
