@@ -1,5 +1,5 @@
 // effects/energyParticles.js
-const QUALITY_COUNT = { high: 160, medium: 90, low: 40 };
+const QUALITY_COUNT = { high: 260, medium: 150, low: 70 };
 const MAX_HANDS = 2;
 
 export class EnergyParticlesEffect {
@@ -13,12 +13,27 @@ export class EnergyParticlesEffect {
     this.count = QUALITY_COUNT[quality] ?? QUALITY_COUNT.medium;
     this._allocate(this.count);
 
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.4, "rgba(255,255,255,0.6)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 64, 64);
+    const glowTexture = new THREE.CanvasTexture(canvas);
+
     this.material = new THREE.PointsMaterial({
       color: this.color,
-      size: 0.012,
+      map: glowTexture,
+      size: 0.06,
       transparent: true,
-      opacity: 0.85,
+      opacity: 1,
       sizeAttenuation: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
 
     this.points = new THREE.Points(this.geometry, this.material);
@@ -51,7 +66,6 @@ export class EnergyParticlesEffect {
   update({ hands, gestures, dt }) {
     const positions = this.geometry.attributes.position.array;
 
-    // هدف جذب لكل يد موجودة بالفريم (حتى يدين بنفس الوقت)
     const targets = [];
     for (let i = 0; i < MAX_HANDS; i++) {
       const hand = hands[i];
@@ -69,7 +83,6 @@ export class EnergyParticlesEffect {
       const vel = this._velocities[i];
 
       if (targets.length) {
-        // كل جسيمة تنجذب لأقرب يد (بدل ما تتشتت بين الأيدين)
         let nearest = targets[0];
         let nearestDist = Infinity;
         for (const t of targets) {
